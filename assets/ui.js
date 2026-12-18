@@ -207,19 +207,23 @@
     const chave = "rec:" + PG + ":" + nome;
     const por = (aberto, salvar) => {
       bt.setAttribute("aria-expanded", aberto);
-      bt.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+      bt.innerHTML = '<svg style="width:14px;height:14px;max-width:14px;border:0;background:none;flex:none" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
         (aberto ? "Recolher" : "Expandir") + '<span class="sr"> ' + nome.replace(/</g, "&lt;") + "</span>";
       corpo.hidden = !aberto;
       box.classList.toggle("recolhida", !aberto);
       if (salvar) { try { localStorage.setItem(chave, aberto ? "1" : "0"); } catch (_) {} }
       if (aberto) window.dispatchEvent(new Event("resize"));
     };
-    bt.addEventListener("click", () => por(bt.getAttribute("aria-expanded") !== "true", true));
+    bt.addEventListener("click", (ev) => { ev.stopPropagation(); por(bt.getAttribute("aria-expanded") !== "true", true); });
     box._rec = por;
     head.append(bt);
-    let ini = true;
-    try { if (localStorage.getItem(chave) === "0") ini = false; } catch (_) {}
-    if (location.hash && box.querySelector(location.hash)) ini = true;
+    // layout inline: título por extenso à esquerda, botão pequeno à direita (resiste a CSS externo e a cache)
+    head.style.cssText += ";display:flex;flex-wrap:" + (head.tagName === "HEADER" ? "wrap" : "nowrap") + ";align-items:center;justify-content:space-between;gap:12px;cursor:pointer";
+    cab.style.cssText += ";flex:1 1 auto;min-width:0;margin-top:0;word-break:normal;overflow-wrap:normal";
+    bt.style.cssText += ";flex:0 0 auto;width:auto;max-width:max-content;white-space:nowrap;margin-left:auto";
+    head.addEventListener("click", (ev) => { if (ev.target.closest("a,button,input,select,label")) return; por(bt.getAttribute("aria-expanded") !== "true", true); });
+    // sempre abre recolhida; só abre se o link apontar para dentro dela
+    let ini = !!(location.hash && (box.id === location.hash.slice(1) || box.querySelector(location.hash)));
     por(ini, false);
   }
   function envelopadas() {
@@ -236,7 +240,7 @@
   }
   function caixas() {
     envelopadas();
-    document.querySelectorAll(".bloco").forEach((b) => {
+    document.querySelectorAll(".bloco, section.passo").forEach((b) => {
       if (b.querySelector(":scope > details.recolhe")) return;
       const cab = b.querySelector(":scope > header > h2, :scope > h2, :scope > header > h3, :scope > h3");
       if (cab) recolhivel(b, cab);
@@ -245,10 +249,11 @@
     const ct = document.querySelector(".rec-tudo");
     if (ct && nRec > 1) {
       ct.hidden = false;
+      ct.querySelectorAll("button").forEach((x) => (x.style.cssText += ";width:auto;display:inline-flex;flex:0 0 auto"));
       ct.addEventListener("click", (e) => {
         const b = e.target.closest("button"); if (!b) return;
         const ab = b.dataset.rec === "1";
-        document.querySelectorAll(".bloco, .secao").forEach((x) => x._rec && x._rec(ab, true));
+        document.querySelectorAll(".bloco, .secao, section.passo").forEach((x) => x._rec && x._rec(ab, true));
       });
     }
   }
@@ -292,9 +297,19 @@
     if (bts[0]) ir(bts[0]);
   }
 
+  // link interno (#id) abre a caixa recolhida que contém o alvo
+  function abreAlvo() {
+    if (!location.hash) return;
+    let el; try { el = document.querySelector(location.hash); } catch (_) { return; }
+    for (let b = el; b; b = b.parentElement) if (b._rec && b.classList.contains("recolhida")) b._rec(true, false);
+    if (el) setTimeout(() => el.scrollIntoView({ block: "start" }), 30);
+  }
+  window.addEventListener("hashchange", abreAlvo);
+  document.addEventListener("click", (ev) => { const a = ev.target.closest('a[href^="#"]'); if (a && a.getAttribute("href").length > 1) setTimeout(abreAlvo, 0); });
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".drill[data-src]").forEach(cascata);
     document.querySelectorAll("[data-alterna]").forEach(alterna);
     caixas();
+    abreAlvo();
   });
 })();
