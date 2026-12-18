@@ -310,3 +310,10 @@ header.cab-rec>p.sub{flex-basis:100%;order:3}
 @media (max-width:900px){.drill{grid-template-columns:repeat(4,240px)}.ftaq .ramos2{grid-template-columns:1fr}.sumario-linha{position:static}}
 .bloco[id]{scroll-margin-top:120px}
 .quad-leg b::before{content:'';display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c,var(--pet));margin-right:7px;vertical-align:0}
+/* v0.9.1: título da caixa sempre por extenso, botão só do tamanho do texto (protege contra regras globais de button) */
+.cab-rec{flex-wrap:nowrap}
+.cab-rec>h2,.cab-rec>h3,.cab-rec>h4{flex:1 1 auto;min-width:0;overflow-wrap:normal;word-break:normal}
+.cab-rec>button.bt-rec{flex:0 0 auto;width:auto;max-width:max-content;white-space:nowrap;margin-left:auto}
+header.cab-rec{flex-wrap:wrap}
+header.cab-rec>h2{flex:1 1 0;min-width:min(60%,420px)}
+.cab-rec{align-items:center}.cab-rec>h3,.cab-rec>h2{margin-top:0}
