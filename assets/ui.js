@@ -256,26 +256,28 @@
   /* ---------- cascata clicável: linha → máquina → subconjunto → componente → sintoma */
   function cascata(el) {
     const D = JSON.parse(document.getElementById(el.dataset.src).textContent);
-    const niveis = ["Máquina", "Subconjunto", "Componente", "Sintoma (modo de falha)"];
-    const sel = [0, 0, 0];
-    const f1 = (x) => x.toFixed(1).replace(".", ",");
+    const niveis = D.niveis || ["Máquina", "Subconjunto", "Componente", "Sintoma (modo de falha)"];
+    const N = niveis.length, sel = new Array(N - 1).fill(0);
+    const un = D.unid || "h";
+    const f1 = (x) => (un === "h" ? x.toFixed(1).replace(".", ",") + " h" : x.toLocaleString("pt-BR") + " " + un);
+    const extra = (x) => (x.iq != null ? '<span class="vl">IQ ' + x.iq + (x.re != null ? " · reinc. " + x.re + "%" : "") + "</span>" : "");
     function desenha() {
       let nos = D.filhos, html = "";
-      for (let k = 0; k < 4; k++) {
+      for (let k = 0; k < N; k++) {
         const tot = nos.reduce((a, b) => a + b.h, 0) || 1, mx = Math.max(...nos.map((x) => x.h), 0.01);
         html += '<div class="col"><h4>' + niveis[k] + "</h4>" + nos.slice(0, 8).map((x, i) =>
-          '<button type="button" data-k="' + k + '" data-i="' + i + '" aria-pressed="' + (k < 3 && i === sel[k]) + '"' + (k === 3 ? " disabled" : "") + ">" +
+          '<button type="button" data-k="' + k + '" data-i="' + i + '" aria-pressed="' + (k < N - 1 && i === sel[k]) + '"' + (k === N - 1 ? " disabled" : "") + ">" +
           '<span class="nm">' + x.nome.replace(/</g, "&lt;") + "</span>" +
           '<span class="br"><i style="width:' + (100 * x.h / mx).toFixed(0) + '%"></i></span>' +
-          '<span class="vl">' + f1(x.h) + " h · " + Math.round(100 * x.h / tot) + "%</span></button>").join("") +
+          '<span class="vl">' + f1(x.h) + " · " + Math.round(100 * x.h / tot) + "%</span>" + extra(x) + "</button>").join("") +
           (nos.length > 8 ? '<p class="nota">+ ' + (nos.length - 8) + " itens menores</p>" : "") + "</div>";
-        if (k < 3) { const pr = nos[Math.min(sel[k], nos.length - 1)]; nos = (pr && pr.filhos) || []; if (!nos.length) break; }
+        if (k < N - 1) { const pr = nos[Math.min(sel[k], nos.length - 1)]; nos = (pr && pr.filhos) || []; if (!nos.length) break; }
       }
       el.innerHTML = html;
     }
     el.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-k]"); if (!b || b.disabled) return;
-      const k = +b.dataset.k; sel[k] = +b.dataset.i; for (let j = k + 1; j < 3; j++) sel[j] = 0; desenha();
+      const k = +b.dataset.k; sel[k] = +b.dataset.i; for (let j = k + 1; j < N - 1; j++) sel[j] = 0; desenha();
       const nb = el.querySelector('button[data-k="' + k + '"][data-i="' + sel[k] + '"]'); if (nb) nb.focus();
     });
     desenha();
