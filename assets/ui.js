@@ -312,4 +312,25 @@
     caixas();
     abreAlvo();
   });
+
+  // v0.9.3 · botão Tema: alterna claro/escuro e lembra a escolha
+  (function tema() {
+    const K = "rcmia-tema", R = document.documentElement;
+    let s = null; try { s = localStorage.getItem(K); } catch (_) {}
+    if (s === "escuro") R.dataset.tema = "escuro";
+    function botao() {
+      const rail = document.querySelector(".rail"); if (!rail || rail.querySelector(".tema-bt")) return;
+      const b = document.createElement("button"); b.type = "button"; b.className = "tema-bt";
+      b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg><span>Tema</span>';
+      const sinc = () => { const e = R.dataset.tema === "escuro"; b.setAttribute("aria-pressed", e); b.title = e ? "Mudar para o tema claro" : "Mudar para o tema escuro"; b.setAttribute("aria-label", b.title); };
+      b.addEventListener("click", () => {
+        if (R.dataset.tema === "escuro") delete R.dataset.tema; else R.dataset.tema = "escuro";
+        try { localStorage.setItem(K, R.dataset.tema === "escuro" ? "escuro" : "claro"); } catch (_) {}
+        sinc();
+      });
+      sinc();
+      const rod = rail.querySelector(".rodape"); rod ? rail.insertBefore(b, rod) : rail.appendChild(b);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", botao); else botao();
+  })();
 })();
