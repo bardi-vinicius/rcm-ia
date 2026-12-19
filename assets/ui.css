@@ -319,10 +319,10 @@ header.cab-rec>h2{flex:1 1 0;min-width:min(60%,420px)}
 .cab-rec{align-items:center}.cab-rec>h3,.cab-rec>h2{margin-top:0}
 
 /* v0.9.3 · botão Tema (claro/escuro) no trilho; modo escuro por tokens + remapeamento das cores fixas */
-.tema-bt{display:inline-flex;align-items:center;gap:7px;margin:10px 14px 4px;padding:5px 12px;min-height:32px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:var(--rail-ink);font:600 13px Barlow,sans-serif;cursor:pointer;align-self:flex-start;transition:background .2s var(--ease)}
+.tema-bt{display:inline-flex;align-items:center;gap:5px;margin:-8px 0 0 2px;padding:2px 9px;min-height:24px;border-radius:6px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:var(--rail-ink);font:600 11.5px/1 Barlow,sans-serif;cursor:pointer;align-self:flex-start;transition:background .2s var(--ease)}
 .tema-bt:hover{background:rgba(255,255,255,.18)}
 .tema-bt:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
-.tema-bt svg{width:15px;height:15px;flex:none}
+.tema-bt svg{width:12px;height:12px;flex:none}
 :root[data-tema=escuro]{color-scheme:dark;
   --rail:#0a1f26;--rail-2:#12323d;
   --chao:#0f181b;--sup:#172327;--tinta:#e2e9eb;--mudo:#9db0b6;--linha:#2c3d43;--linha-2:#223237;

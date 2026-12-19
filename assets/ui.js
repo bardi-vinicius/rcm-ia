@@ -329,7 +329,7 @@
         sinc();
       });
       sinc();
-      const rod = rail.querySelector(".rodape"); rod ? rail.insertBefore(b, rod) : rail.appendChild(b);
+      const marca = rail.querySelector(".marca"); marca ? marca.after(b) : rail.prepend(b);
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", botao); else botao();
   })();
