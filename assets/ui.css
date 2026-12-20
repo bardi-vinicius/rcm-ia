@@ -596,3 +596,7 @@ svg.graf text,svg.graf .val{font-family:var(--fonte)}
 h3,.cab-rec>h3,.secao>h3{font-size:17px}
 [data-tema=escuro] .foco-r{stroke:#7cc4d4}
 [data-tema=escuro] .legenda i[style*="dashed"]{outline-color:#7cc4d4!important}
+
+/* v1.1 recomendação × plano SAP */
+ul.hoje{margin:4px 0 0;padding-left:16px}ul.hoje li{margin:2px 0}ul.hoje small{color:var(--mudo)}
+td ul.hoje{min-width:240px}
