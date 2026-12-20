@@ -317,7 +317,11 @@
   (function tema() {
     const K = "rcmia-tema", R = document.documentElement;
     let s = null; try { s = localStorage.getItem(K); } catch (_) {}
-    if (s === "escuro") R.dataset.tema = "escuro";
+    // v1.0: sem escolha salva, segue a aparência do sistema (como as apps da Apple)
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    const aplica = (esc) => { if (esc) R.dataset.tema = "escuro"; else delete R.dataset.tema; };
+    if (s === "escuro" || s === "claro") aplica(s === "escuro"); else aplica(mq.matches);
+    try { mq.addEventListener("change", (e) => { let x = null; try { x = localStorage.getItem(K); } catch (_) {} if (!x) aplica(e.matches); }); } catch (_) {}
     function botao() {
       const rail = document.querySelector(".rail"); if (!rail || rail.querySelector(".tema-bt")) return;
       const b = document.createElement("button"); b.type = "button"; b.className = "tema-bt";
@@ -332,5 +336,29 @@
       const marca = rail.querySelector(".marca"); marca ? marca.after(b) : rail.prepend(b);
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", botao); else botao();
+  })();
+
+  // v1.0 · entrada coreografada (título → números → caixas, 70 ms entre elas) e números que contam até o valor
+  (function entrada() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const R = document.documentElement;
+    function vai() {
+      // só o Painel tem entrada coreografada (é o momento de leitura); nas telas de trabalho nada espera
+      if (!document.querySelector(".hero")) return;
+      let i = 0;
+      document.querySelectorAll(".topo-pg>*, .miolo>*").forEach((el) => el.style.setProperty("--i", Math.min(i++, 6)));
+      document.querySelectorAll(".hero-num>div, .etapa").forEach((el, k) => el.style.setProperty("--i", 2 + k));
+      R.classList.add("anima");
+      setTimeout(() => R.classList.remove("anima"), 2600); // solta as transformações depois da entrada
+      document.querySelectorAll("[data-conta]").forEach((el) => {
+        const fim = parseFloat(el.dataset.conta), dec = +(el.dataset.dec || 0), t0 = performance.now(), dur = 1100;
+        if (!isFinite(fim)) return;
+        const fmt = (x) => x.toLocaleString("pt-BR", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+        const final = el.textContent;
+        const passo = (t) => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 4); el.textContent = fmt(fim * e); if (p < 1) requestAnimationFrame(passo); else el.textContent = final; };
+        requestAnimationFrame(passo);
+      });
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", vai); else vai();
   })();
 })();
